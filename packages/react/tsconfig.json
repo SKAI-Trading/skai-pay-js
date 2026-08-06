@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@skai-pay/js": ["../js/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

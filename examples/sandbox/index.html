@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>SkaiPay — Sandbox Demo</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="sandbox-banner" role="status">
+      SANDBOX — test cards only. No real payment is taken and no funds move.
+    </div>
+
+    <main class="wrap">
+      <header class="brand">
+        <div class="logo">SkaiPay</div>
+        <p class="tagline">Buy sUSD with a card. Settled on SKAI Chain.</p>
+      </header>
+
+      <section class="card">
+        <h1>Add funds</h1>
+        <label for="amount">Amount (USD)</label>
+        <div class="amount">
+          <span>$</span>
+          <input id="amount" inputmode="decimal" value="100" />
+        </div>
+
+        <label for="wallet">Destination wallet (SKAI Chain)</label>
+        <input id="wallet" placeholder="0x… (optional in sandbox)" />
+
+        <button id="pay" type="button">Continue to checkout</button>
+        <p id="error" class="error" role="alert" hidden></p>
+
+        <p class="disclosure" id="disclosure"></p>
+      </section>
+
+      <footer class="foot">
+        <p>
+          SkaiPay is a checkout experience powered by MoonPay, a licensed payment
+          processor. Identity verification (KYC) is performed by MoonPay. Refunds
+          are handled through MoonPay's standard process.
+        </p>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

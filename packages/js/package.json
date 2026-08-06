@@ -1,0 +1,27 @@
+{
+  "name": "@skai-pay/js",
+  "version": "0.1.0",
+  "description": "SkaiPay JS SDK — compliant, MoonPay-powered on/off-ramp to sUSD on SKAI Chain. Discloses the processor and preserves KYC/refunds.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --global-name SkaiPay",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
