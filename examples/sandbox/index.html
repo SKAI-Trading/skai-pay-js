@@ -4,45 +4,178 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>SkaiPay — Sandbox Demo</title>
+    <title>Vitalis Reds — Secure Checkout</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <!-- COMPLIANCE: mandatory sandbox banner — do not remove. -->
     <div class="sandbox-banner" role="status">
-      SANDBOX — test cards only. No real payment is taken and no funds move.
+      SANDBOX DEMO — test cards only. No real payment is taken and no funds move. Powered by SkaiPay.
     </div>
 
-    <main class="wrap">
-      <header class="brand">
-        <div class="logo">SkaiPay</div>
-        <p class="tagline">Buy sUSD with a card. Settled on SKAI Chain.</p>
-      </header>
+    <!-- Urgency / trust announcement bar -->
+    <div class="announce">
+      <span class="announce-live"><span class="dot"></span> <b id="viewer-count">14</b> people are viewing this offer</span>
+      <span class="announce-flag">
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#b22234"/><g fill="#fff"><rect y="1" width="18" height="1"/><rect y="3" width="18" height="1"/><rect y="5" width="18" height="1"/><rect y="7" width="18" height="1"/><rect y="9" width="18" height="1"/><rect y="11" width="18" height="1"/></g><rect width="8" height="7" fill="#3c3b6e"/></svg>
+        Internet-exclusive offer • US residents only
+      </span>
+    </div>
 
-      <section class="card">
-        <h1>Add funds</h1>
-        <label for="amount">Amount (USD)</label>
-        <div class="amount">
-          <span>$</span>
-          <input id="amount" inputmode="decimal" value="100" />
+    <header class="site-head">
+      <div class="brand">
+        <span class="brand-mark">V</span>
+        <span class="brand-name">VITALIS<em>Reds</em></span>
+      </div>
+      <div class="secure-badge">
+        <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 0 0 3v5c0 4 3 6.5 7 8 4-1.5 7-4 7-8V3L7 0Z" fill="#1b8a5a"/><path d="M6 8.5 4.6 7.1 3.5 8.2 6 10.7l4.5-4.6-1.1-1.1L6 8.5Z" fill="#fff"/></svg>
+        Secure 256-bit SSL checkout
+      </div>
+    </header>
+
+    <!-- Progress steps -->
+    <ol class="steps" aria-label="Checkout progress">
+      <li class="step is-active" data-step="1"><span class="step-num">1</span> Select Package</li>
+      <li class="step" data-step="2"><span class="step-num">2</span> Your Details</li>
+      <li class="step" data-step="3"><span class="step-num">3</span> Secure Payment</li>
+    </ol>
+
+    <main class="layout">
+      <!-- LEFT: offer + form -->
+      <div class="col-main">
+        <section class="approved">
+          <span class="approved-check">✓</span>
+          <div>
+            <strong>APPROVED — Bonus Bottle Bundles Confirmed</strong>
+            <p>Limited stock as of <b id="today"></b>. In stock and ready to ship within 24 hours.</p>
+          </div>
+          <span class="risk">Sell-out risk: <b>HIGH</b></span>
+        </section>
+
+        <h2 class="section-title">Choose your supply</h2>
+        <div class="packages" id="packages" role="radiogroup" aria-label="Choose your package">
+          <!-- filled by JS -->
         </div>
 
-        <label for="wallet">Destination wallet (SKAI Chain)</label>
-        <input id="wallet" placeholder="0x… (optional in sandbox)" />
+        <section class="card form-card" id="details-card">
+          <h2 class="section-title flush">Shipping &amp; contact details</h2>
+          <p class="muted">Where should we ship your order and send your receipt?</p>
+          <form id="details-form" novalidate>
+            <div class="grid-2">
+              <div class="field"><label for="first">First name</label><input id="first" autocomplete="given-name" placeholder="Jane" /></div>
+              <div class="field"><label for="last">Last name</label><input id="last" autocomplete="family-name" placeholder="Doe" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="email">Email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" /></div>
+              <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field field-wide"><label for="address">Street address</label><input id="address" autocomplete="address-line1" placeholder="123 Wellness Ave" /></div>
+              <div class="field"><label for="apt">Apt / unit</label><input id="apt" autocomplete="address-line2" placeholder="Optional" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label for="city">City</label><input id="city" autocomplete="address-level2" placeholder="Austin" /></div>
+              <div class="field"><label for="state">State</label><input id="state" autocomplete="address-level1" placeholder="TX" /></div>
+              <div class="field"><label for="zip">ZIP</label><input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="78701" /></div>
+            </div>
+            <p id="form-error" class="error" role="alert" hidden></p>
+          </form>
+        </section>
 
-        <button id="pay" type="button">Continue to checkout</button>
-        <p id="error" class="error" role="alert" hidden></p>
+        <section class="card pay-card">
+          <div class="pay-head">
+            <h2 class="section-title flush">Payment information</h2>
+            <div class="accept">
+              <span>We accept</span>
+              <svg width="38" height="24" viewBox="0 0 38 24" aria-label="Visa"><rect width="38" height="24" rx="4" fill="#1a1f71"/><text x="19" y="16" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold" font-size="10" font-style="italic">VISA</text></svg>
+              <svg width="38" height="24" viewBox="0 0 38 24" aria-label="Mastercard"><rect width="38" height="24" rx="4" fill="#22262b"/><circle cx="16" cy="12" r="6" fill="#eb001b"/><circle cx="22" cy="12" r="6" fill="#f79e1b" fill-opacity="0.9"/></svg>
+              <svg width="38" height="24" viewBox="0 0 38 24" aria-label="Apple Pay"><rect width="38" height="24" rx="4" fill="#000"/><text x="19" y="16" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="600" font-size="8">&#63743; Pay</text></svg>
+            </div>
+          </div>
 
-        <p class="disclosure" id="disclosure"></p>
-      </section>
+          <p class="processor-line">
+            <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M3 7V5a4 4 0 0 1 8 0v2h1v8H2V7h1Zm2 0h4V5a2 2 0 0 0-4 0v2Z" fill="#1b8a5a"/></svg>
+            Your card is processed on a secure, PCI-compliant page by <b>MoonPay</b>. We never see or store your card number.
+          </p>
 
-      <footer class="foot">
-        <p>
-          SkaiPay is a checkout experience powered by MoonPay, a licensed payment
-          processor. Identity verification (KYC) is performed by MoonPay. Refunds
-          are handled through MoonPay's standard process.
-        </p>
-      </footer>
+          <div class="order-total-row" id="order-total-row">
+            <span>Order total</span>
+            <b id="pay-total">$239.70</b>
+          </div>
+
+          <button id="checkout" type="button" class="cta">
+            <span class="cta-text">RUSH MY ORDER — Pay Securely</span>
+            <span class="cta-sub">256-bit encrypted • SkaiPay checkout</span>
+          </button>
+
+          <!-- MoonPay card form mounts here inline once details are confirmed. -->
+          <div class="pay-embed" id="pay-embed" hidden>
+            <div class="pay-embed-head">
+              <span class="pay-embed-title">Enter your card details</span>
+              <span class="pay-embed-total">Total <b id="embed-total">$239.70</b></span>
+            </div>
+            <div class="pay-embed-frame" id="pay-embed-frame"></div>
+            <button id="embed-back" type="button" class="link">← Edit order</button>
+          </div>
+
+          <p class="disclosure" id="disclosure"></p>
+
+          <div class="trust-row">
+            <div class="trust"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1 2 4v5c0 4.5 3.4 7.5 8 9 4.6-1.5 8-4.5 8-9V4l-8-3Z" fill="#1b8a5a"/></svg><span>256-bit<br>SSL secured</span></div>
+            <div class="trust"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#0a6cff"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></svg><span>Privacy<br>protected</span></div>
+            <div class="trust"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#f5a623"/><path d="M10 4l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9L6.4 15l.7-4-2.9-2.8 4-.6L10 4Z" fill="#fff"/></svg><span>Satisfaction<br>guaranteed</span></div>
+            <div class="trust"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3" fill="#7b61ff"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></svg><span>Award-winning<br>support</span></div>
+          </div>
+        </section>
+
+        <section class="guarantee">
+          <div class="guarantee-badge">60<span>DAY</span></div>
+          <div>
+            <strong>60-day money-back guarantee</strong>
+            <p>Not fully satisfied? Return the product within 60 days for a full refund — no hassle. Refunds are handled through MoonPay.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: sticky order summary -->
+      <aside class="col-side">
+        <div class="summary card">
+          <h2 class="section-title flush">Order summary</h2>
+          <div class="summary-product">
+            <div class="bottle" aria-hidden="true">
+              <div class="bottle-cap"></div>
+              <div class="bottle-body"><span>VITALIS</span><small>REDS</small></div>
+            </div>
+            <div>
+              <strong id="sum-name">Buy 3, Get 3 Free</strong>
+              <p class="muted" id="sum-qty">6 bottles • 6-month supply</p>
+            </div>
+          </div>
+          <dl class="summary-lines">
+            <div><dt>Per bottle</dt><dd id="sum-each">$39.95</dd></div>
+            <div><dt>Shipping</dt><dd class="free">FREE</dd></div>
+            <div class="save-line"><dt>You save</dt><dd id="sum-save">$210.00</dd></div>
+          </dl>
+          <div class="summary-total">
+            <span>Total due today</span>
+            <b id="sum-total">$239.70</b>
+          </div>
+          <ul class="summary-perks">
+            <li>Free priority shipping</li>
+            <li>Ships within 24 hours</li>
+            <li>60-day money-back guarantee</li>
+          </ul>
+        </div>
+        <p class="side-note" id="foot-disclosure"></p>
+      </aside>
     </main>
+
+    <footer class="foot">
+      <div class="foot-links"><a href="#">Privacy Policy</a> · <a href="#">Terms</a> · <a href="#">Contact</a></div>
+      <p>* Prices shown are the average price per bottle for the total number of bottles in each package. This is a demonstration storefront; Vitalis Reds is a fictional product used to showcase the SkaiPay checkout.</p>
+      <p>These statements have not been evaluated by the FDA. This product is not intended to diagnose, treat, cure, or prevent any disease.</p>
+      <p>© 2026 Vitalis Nutrition (demo). Checkout powered by SkaiPay.</p>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

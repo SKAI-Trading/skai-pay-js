@@ -60,6 +60,41 @@ describe('SkaiPaySdk overlay', () => {
     await expect(sdk.show()).rejects.toThrow(/apiBaseUrl/);
   });
 
+  it('signs the sandbox URL via the signUrl hook and appends the encoded signature', async () => {
+    const signUrl = vi.fn().mockResolvedValue('a+b/c=');
+    const sdk = new SkaiPaySdk({
+      environment: 'sandbox',
+      variant: 'newTab',
+      apiKey: 'pk_test_1',
+      signUrl,
+      params: { walletAddress: '0x1', email: 'a@b.co' },
+    });
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+    await sdk.show();
+
+    expect(signUrl).toHaveBeenCalledOnce();
+    const opened = String(openSpy.mock.calls[0]?.[0]);
+    // base64 signature must be URL-encoded when appended.
+    expect(opened).toContain('&signature=a%2Bb%2Fc%3D');
+
+    openSpy.mockRestore();
+  });
+
+  it('accepts a fully signed URL returned by the signUrl hook', async () => {
+    const signed = 'https://buy-sandbox.moonpay.com/?apiKey=pk_test_1&signature=zzz';
+    const sdk = new SkaiPaySdk({
+      environment: 'sandbox',
+      variant: 'newTab',
+      apiKey: 'pk_test_1',
+      signUrl: () => signed,
+    });
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+    await sdk.show();
+
+    expect(openSpy).toHaveBeenCalledWith(signed, '_blank', 'noopener,noreferrer');
+    openSpy.mockRestore();
+  });
+
   it('fetches a signed session from the backend in production', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

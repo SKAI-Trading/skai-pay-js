@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@skai-pay/js": "0.1.0"
+    "@skai-pay/js": "0.1.0",
+    "thirdweb": "^5.117.1"
   },
   "devDependencies": {
     "typescript": "^5.5.4",

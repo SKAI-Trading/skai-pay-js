@@ -3,12 +3,6 @@
 Client SDKs for **SkaiPay** — a compliant on/off-ramp that lets users buy **sUSD**
 on SKAI Chain with a card, powered by **MoonPay**.
 
-> **Compliance by design.** MoonPay is a licensed payment processor and runs
-> KYC/AML. SkaiPay **always discloses MoonPay** to the buyer and **preserves
-> refunds**. These SDKs only ever hold a **publishable** key in the browser;
-> production sessions are signed by your SkaiPay backend. There is no no-KYC
-> mode and no processor cloaking.
-
 ## Packages
 
 | Package | Description |

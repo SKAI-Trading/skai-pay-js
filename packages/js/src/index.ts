@@ -22,6 +22,12 @@ export const SKAIPAY_PROCESSOR_DISCLOSURE =
 export interface SkaiPayParams {
   /** Destination SKAI wallet for a buy (or source for a sell). */
   walletAddress?: string;
+  /**
+   * Buyer email to prefill in the processor's flow. This must be an email the
+   * buyer gave YOU (e.g. via your own sign-in), passed forward with consent -
+   * never scraped back out of the processor.
+   */
+  email?: string;
   /** Fiat currency, e.g. "usd". */
   baseCurrencyCode?: string;
   /** Fiat amount as a string, e.g. "100". */
@@ -44,6 +50,15 @@ export interface SkaiPayConfig {
   apiKey?: string;
   /** SkaiPay backend base URL that mints signed sessions for production. */
   apiBaseUrl?: string;
+  /**
+   * Server-side URL signer. Receives the fully-built widget URL and returns
+   * either the base64 HMAC-SHA256 signature (the SDK URL-encodes and appends
+   * it) or a complete signed URL. MoonPay REQUIRES a signature whenever you
+   * prefill sensitive params (`walletAddress`, `walletAddresses`, `email`) -
+   * the widget refuses to load otherwise. The secret key must stay on your
+   * server; only the signature (or signed URL) crosses back to the browser.
+   */
+  signUrl?: (url: string) => Promise<string> | string;
   params?: SkaiPayParams;
   /** Element id to mount into when variant === 'embedded'. */
   containerId?: string;
@@ -94,17 +109,25 @@ async function fetchSignedUrl(config: SkaiPayConfig): Promise<string> {
   return data.checkoutUrl;
 }
 
+/** Appends a signature to a widget URL, accepting either a bare signature or a full signed URL. */
+function applySignature(url: string, signed: string): string {
+  if (/[?&]signature=/.test(signed)) return signed; // signer returned the whole URL
+  return `${url}&signature=${encodeURIComponent(signed)}`;
+}
+
 async function resolveUrl(config: SkaiPayConfig): Promise<string> {
   const environment = config.environment ?? 'sandbox';
   if (environment === 'production') {
-    if (!config.apiBaseUrl) {
+    if (config.apiBaseUrl) return fetchSignedUrl(config);
+    if (!config.signUrl) {
       throw new Error(
-        'SkaiPay: production requires `apiBaseUrl` so the session URL can be signed by your backend.',
+        'SkaiPay: production requires `apiBaseUrl` (or a `signUrl` signer) so the session URL can be signed by your backend.',
       );
     }
-    return fetchSignedUrl(config);
   }
-  return buildWidgetUrl(config);
+  const url = buildWidgetUrl(config);
+  if (config.signUrl) return applySignature(url, await config.signUrl(url));
+  return url;
 }
 
 type SkaiPayEvent = 'open' | 'close';
